@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Инженеры')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main"><div class="page-heading"><div><div class="eyebrow">Сервисные центры</div><h1>Инженеры</h1><p>Сотрудники, специализации и сервисные центры.</p></div><a class="btn btn-primary" th:href="@{/engineers/new}" th:if="${currentAccount.role.name() == 'ADMIN'}">Добавить инженера</a></div>
+<section class="card"><div class="table-wrap" th:if="${!engineers.isEmpty()}"><table><thead><tr><th>ФИО</th><th>Сервисный центр</th><th>Специализация</th><th th:if="${currentAccount.role.name() == 'ADMIN'}"></th></tr></thead><tbody><tr th:each="engineer : ${engineers}"><td class="cell-main" th:text="${engineer.fullName}"></td><td th:text="${engineer.serviceCenter}"></td><td th:text="${engineer.specialization}"></td><td class="nowrap" th:if="${currentAccount.role.name() == 'ADMIN'}"><a class="btn btn-secondary btn-small" th:href="@{/engineers/{id}/edit(id=${engineer.id})}">Изменить</a> <form class="actions-form" th:action="@{/engineers/{id}/delete(id=${engineer.id})}" method="post"><button class="btn btn-danger btn-small" type="submit" data-confirm="Удалить инженера?">Удалить</button></form></td></tr></tbody></table></div><div class="empty" th:if="${engineers.isEmpty()}">Инженеры не добавлены</div></section>
+</main></body>
+</html>

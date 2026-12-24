@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Документы')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Документы</h1></div><section class="card registry"><div th:if="${docs.isEmpty()}" class="empty">Документов пока нет. Их можно добавить в карточке товара или заявки.</div><div class="table-wrap" th:unless="${docs.isEmpty()}"><table><thead><tr><th>Файл</th><th>Тип</th><th>Заявка или товар</th><th>Загружен</th></tr></thead>
+<tbody><tr th:each="doc : ${docs}"><td><a th:href="@{/documents/{id}/download(id=${doc.id})}" th:text="${doc.originalFileName}"></a></td><td th:text="${doc.type.label}"></td><td><a th:if="${doc.claimId!=null}" th:href="@{/claims/{id}(id=${doc.claimId})}" th:text="|Заявка #${#strings.substring(doc.claimId,0,8)}|"></a><a th:if="${doc.productId!=null}" th:href="@{/products/{id}(id=${doc.productId})}" th:text="|Товар #${#strings.substring(doc.productId,0,8)}|"></a></td><td th:text="${#temporals.format(doc.uploadedAt,'dd.MM.yyyy HH:mm')}"></td></tr></tbody></table></div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

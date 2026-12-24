@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+  <style>
+    :root { color: #191a16 }
+    @media (prefers-color-scheme: dark) { :root { color: #ffda38 } }
+  </style>
+  <path d="M5 3.5H27Q31.5 3.5 31.5 8V12.5A3.5 3.5 0 0 0 31.5 19.5V24Q31.5 28.5 27 28.5H5Q.5 28.5 .5 24V19.5A3.5 3.5 0 0 0 .5 12.5V8Q.5 3.5 5 3.5ZM5 9H9.5L11.5 17L14 9H18L20.5 17L22.5 9H27L23.5 20Q22.7 23 20.5 23Q18 23 17.4 20L16 15L14.6 20Q14 23 11.5 23Q9.3 23 8.5 20Z" fill-rule="evenodd"/>
+</svg>

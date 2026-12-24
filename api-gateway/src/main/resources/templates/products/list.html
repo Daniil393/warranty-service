@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Товары')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+    <div class="page-heading"><div><h1 th:text="${currentAccount.role.name() == 'CUSTOMER' ? 'Мои товары' : 'Реестр товаров'}"></h1><p>Серийные номера, владельцы и актуальный срок гарантии.</p></div><a class="btn btn-primary" th:href="@{/products/new}" th:if="${currentAccount.role.name() == 'DEALER'}">Зарегистрировать товар</a></div>
+    <section class="card card-flat" th:if="${currentAccount.role.name() != 'CUSTOMER'}"><form class="filter-form" th:action="@{/products}" method="get"><div class="field field-grow"><label for="query">Модель, серийный номер или владелец</label><input id="query" name="query" th:value="${query}" placeholder="Поиск по реестру"></div><button class="btn btn-secondary" type="submit">Найти</button><a class="btn btn-link" th:href="@{/products}">Сбросить</a></form></section>
+    <section class="card"><div class="table-wrap" th:if="${!products.isEmpty()}"><table><thead><tr><th>Товар</th><th>Владелец</th><th>Покупка</th><th>Гарантия</th><th>Чек</th><th></th></tr></thead><tbody>
+        <tr th:each="product : ${products}"><td class="catalog-model"><span th:replace="~{fragments :: device(${product.model})}"></span><a class="cell-main" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.model}"></a><div class="cell-sub mono" th:text="${product.serialNumber}"></div></td><td th:text="${product.customer.fullName}"></td><td th:text="${#temporals.format(product.purchaseDate, 'dd.MM.yyyy')}"></td><td><span class="badge" th:classappend="${product.warrantyActive ? 'status-READY' : 'status-REJECTED'}" th:text="${product.warrantyActive ? 'Активна' : 'Истекла'}"></span><div class="cell-sub" th:text="'до ' + ${#temporals.format(product.warrantyEndDate, 'dd.MM.yyyy')}"></div></td><td><span class="badge badge-neutral" th:classappend="${product.verified ? 'text-success' : 'text-danger'}" th:text="${product.verified ? 'Подтверждён' : 'Не приложен'}"></span></td><td><a class="btn btn-secondary btn-small" th:href="@{/claims/new(productId=${product.id})}" th:if="${currentAccount.role.name()=='CUSTOMER'}">Подать заявку</a></td></tr>
+    </tbody></table></div><div class="empty" th:if="${products.isEmpty()}">Товары не найдены</div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container main signup-page" style="max-width:820px">
+    <div class="page-heading">
+        <div><h1>Регистрация</h1><p>Создайте кабинет для управления товарами и заявками.</p></div>
+    </div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <section class="card">
+        <form th:action="@{/register}" method="post">
+            <div class="form-grid">
+                <div class="field field-full"><label for="fullName">ФИО</label><input id="fullName" name="fullName" autocomplete="name" placeholder="Иван Петров" maxlength="255" required th:value="${fullName}"></div>
+                <div class="field">
+                    <label for="phone">Телефон</label>
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="18" required
+                           th:pattern="${phonePattern}" th:value="${phone}" placeholder="+7 900 123-45-67"
+                           title="Введите +7 и 10 цифр, например +7 900 123-45-67" aria-describedby="phone-hint">
+                    <span class="field-hint" id="phone-hint">Код +7 и 10 цифр. Можно использовать пробелы, скобки и дефисы.</span>
+                </div>
+                <div class="field"><label for="email">Электронная почта (необязательно)</label><input id="email" name="email" autocomplete="email" placeholder="mail@example.ru" type="email" maxlength="255" th:value="${email}"></div>
+                <div class="field field-full"><label for="username">Логин</label><input id="username" name="username" autocomplete="username" minlength="4" maxlength="50" pattern="[A-Za-z0-9_.\-]+" required th:value="${username}"><span class="field-hint">От 4 до 50 символов. Латинские буквы, цифры, точка, дефис или подчёркивание.</span></div>
+                <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="field-hint">Не менее 8 символов.</span></div>
+                <div class="field"><label for="passwordConfirmation">Подтверждение пароля</label><input id="passwordConfirmation" name="passwordConfirmation" type="password" autocomplete="new-password" minlength="8" required></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Создать аккаунт</button><a class="btn btn-secondary" th:href="@{/login}">Уже есть аккаунт</a></div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Пользователи')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Пользователи</h1><a class="btn btn-primary" href="/admin/users/form"><svg aria-hidden="true"><use href="#icon-user-round-plus"/></svg>Добавить пользователя</a></div>
+<nav class="scopes" aria-label="Управление доступом"><a href="/admin/users" aria-current="page">Учётные записи</a><a href="/admin/roles">Права ролей</a><a href="/audit">Журнал действий</a><span th:text="|Пользователей ${accounts.size()}|"></span></nav><section class="card registry"><div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Доступ</th><th></th></tr></thead><tbody>
+<tr th:each="u : ${accounts}"><td th:text="${u.fullName}"></td><td th:text="${u.username}"></td><td th:text="${u.role.label}"></td>
+<td><span class="badge" th:classappend="${u.enabled?'status-CLOSED':'status-REJECTED'}" th:text="${u.enabled?'Активен':'Заблокирован'}"></span></td>
+<td><a class="btn btn-secondary btn-small" th:if="${u.id!=currentAccount.id}" th:href="@{/admin/users/form(id=${u.id})}">Изменить</a><a href="/profile" th:if="${u.id==currentAccount.id}">Мой профиль</a></td></tr></tbody></table></div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

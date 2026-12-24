@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Заявки')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main claims">
+<div class="page-heading"><h1><span th:text="${currentAccount.role.name()=='CUSTOMER' ? 'Мои заявки' : (currentAccount.role.name()=='ENGINEER' ? 'Мои задачи' : 'Заявки')}"></span> <small th:text="${claims.size()}"></small></h1>
+<a class="btn btn-primary" href="/claims/new" th:if="${currentAccount.role.name()=='CUSTOMER'}"><svg aria-hidden="true"><use href="#icon-plus"/></svg>Новая заявка</a></div>
+<p class="day-filter" th:if="${day!=null}" th:text="|${completed?'Завершено':'Поступило'} · ${#temporals.format(day,'dd.MM.yyyy')}|"></p>
+<nav class="scopes" aria-label="Очереди заявок">
+<a href="/claims?view=all" th:href="@{/claims(view='all',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:attr="aria-current=${scope=='all'?'page':null}">Все <b th:text="${counts.get('all')}"></b></a>
+<a href="/claims?view=active" th:href="@{/claims(view='active',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:attr="aria-current=${scope=='active'?'page':null}">В работе <b th:text="${counts.get('active')}"></b></a>
+<a href="/claims?view=today" th:href="@{/claims(view='today',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:attr="aria-current=${scope=='today'?'page':null}">Сегодня <b th:text="${counts.get('today')}"></b></a>
+<a href="/claims?view=late" th:href="@{/claims(view='late',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:attr="aria-current=${scope=='late'?'page':null}">Просрочены <b th:text="${counts.get('late')}"></b></a>
+<a href="/claims?view=waiting" th:href="@{/claims(view='waiting',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:unless="${currentAccount.role.name()=='CUSTOMER' or currentAccount.role.name()=='ENGINEER'}" th:attr="aria-current=${scope=='waiting'?'page':null}">Без инженера <b th:text="${counts.get('waiting')}"></b></a>
+<a href="/claims?view=ready" th:href="@{/claims(view='ready',query=${query},status=${selectedStatus},day=${day},completed=${day!=null?completed:null})}" th:attr="aria-current=${scope=='ready'?'page':null}">К выдаче <b th:text="${counts.get('ready')}"></b></a>
+</nav>
+<section class="card registry">
+<div class="claim-controls"><form class="filter-form" action="/claims" method="get">
+<th:block th:if="${day!=null}"><input type="hidden" name="day" th:value="${day}"><input type="hidden" name="completed" th:value="${completed}"></th:block>
+<div class="field field-grow"><button type="submit" class="icon-button" aria-label="Найти"><svg aria-hidden="true"><use href="#icon-search"/></svg></button><input id="query" aria-label="Поиск заявок" type="search" name="query" th:value="${query}" placeholder="Номер, товар или клиент"></div>
+<button type="button" class="btn btn-secondary" popovertarget="filters" aria-label="Фильтры"><svg aria-hidden="true"><use href="#icon-sliders-horizontal"/></svg><span>Фильтры</span></button>
+<div popover id="filters" class="flyout">
+<div class="field"><label for="view">Показать</label><select name="view" id="view">
+<option value="all" th:selected="${scope=='all'}" >Все заявки</option>
+<option value="today" th:selected="${scope=='today'}" >Новые сегодня</option>
+<option value="active" th:selected="${scope=='active'}" >В обработке</option>
+<option value="assigned" th:selected="${scope=='assigned'}" th:if="${currentAccount.role.name()!='CUSTOMER'}">Назначенные</option>
+<option value="waiting" th:selected="${scope=='waiting'}" th:if="${currentAccount.role.name()!='CUSTOMER' and currentAccount.role.name()!='ENGINEER'}">Без инженера</option>
+<option value="late" th:selected="${scope=='late'}" >Просроченные</option>
+<option value="closed" th:selected="${scope=='closed'}" >Завершённые</option>
+<option value="ready" th:selected="${scope=='ready'}" >Готовые к выдаче</option>
+<option value="repair" th:selected="${scope=='repair'}" >В ремонте</option>
+<option value="diagnostics" th:selected="${scope=='diagnostics'}" >На диагностике</option></select></div>
+<div class="field"><label for="status">Статус</label><select name="status" id="status"><option value="">Все статусы</option><option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s==selectedStatus}"></option></select></div>
+<button type="submit" class="btn btn-secondary"><svg aria-hidden="true"><use href="#icon-list-filter"/></svg>Применить</button><a class="btn btn-link" href="/claims">Сбросить</a></div>
+<a class="clear-filters" href="/claims" th:if="${day!=null or selectedStatus!=null or !#strings.isEmpty(query) or scope!='all'}" aria-label="Сбросить фильтры" title="Сбросить фильтры"><svg aria-hidden="true"><use href="#icon-x"/></svg></a>
+</form>
+<div class="toggle layouts" hidden role="group" aria-label="Вид заявок">
+<button type="button" data-layout="tickets" aria-label="Талоны" title="Талоны"><svg aria-hidden="true"><use href="#icon-grid-2x2"/></svg><span>Талоны</span></button>
+<button type="button" data-layout="table" aria-label="Таблица" title="Таблица"><svg aria-hidden="true"><use href="#icon-rows-3"/></svg><span>Таблица</span></button>
+<button type="button" data-layout="board" aria-label="Доска" title="Доска"><svg aria-hidden="true"><use href="#icon-columns-3"/></svg><span>Доска</span></button>
+</div></div>
+<p class="filter-note" th:if="${selectedStatus!=null}" th:text="|Статус · ${selectedStatus.label}|"></p>
+<div th:replace="~{claims/table :: rows}"></div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

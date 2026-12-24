@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Роли и права доступа')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Роли и права доступа</h1></div><section class="card"><div class="card-header"><h2>Права по ролям</h2><a href="/admin/users">Назначить роль</a></div><dl class="definition-list">
+<dt>Администратор</dt><dd>Пользователи, справочники, решения по заявкам, назначение инженеров, детали, выдача, отчёты и аудит</dd>
+<dt>Руководитель</dt><dd>Просмотр заявок, ремонтов и документов, формирование и выгрузка отчётов</dd>
+<dt>Инженер</dt><dd>Назначенные заявки, создание ремонтного кейса, диагностика, детали, ремонт, проверка и загрузка акта</dd>
+<dt>Клиент</dt><dd>Свои товары, подача и отслеживание заявок, фотографии, отмена до диагностики</dd>
+<dt>Оператор поддержки</dt><dd>Регистрация клиентов, решения по заявкам, назначение инженеров, загрузка акта и выдача товара</dd>
+<dt>Дилер</dt><dd>Регистрация клиентов и товаров, загрузка чеков</dd></dl></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

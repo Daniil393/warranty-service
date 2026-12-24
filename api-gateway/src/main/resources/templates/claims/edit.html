@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Редактирование заявки')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main" style="max-width:850px">
+    <div class="page-heading"><div><div class="eyebrow">Первичная проверка</div><h1>Редактирование заявки</h1><p class="mono" th:text="${claim.id}"></p></div></div>
+    <section class="card"><form th:action="@{/claims/{id}(id=${claim.id})}" method="post"><div class="form-grid">
+        <div class="field field-full"><label for="issueType">Тип неисправности</label><select id="issueType" name="issueType" required><option th:each="issue : ${issueTypes}" th:value="${issue.name}" th:text="${issue.name}" th:selected="${claim.issueType == issue.name}"></option></select><span class="field-hint">После изменения типа система повторно проверит гарантийные исключения.</span></div>
+        <div class="field field-full"><label for="description">Описание проблемы</label><textarea id="description" name="description" maxlength="2000" th:text="${claim.description}"></textarea></div>
+    </div><div class="form-actions"><button class="btn btn-primary" type="submit">Сохранить</button><a class="btn btn-secondary" th:href="@{/claims/{id}(id=${claim.id})}">Отмена</a></div></form></section>
+</main></body>
+</html>

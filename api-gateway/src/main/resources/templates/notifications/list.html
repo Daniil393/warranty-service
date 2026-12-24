@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Журнал уведомлений')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main"><div class="page-heading"><div><h1>Журнал уведомлений</h1><p>Последние 100 сформированных сообщений о смене статусов.</p></div></div><div class="alert alert-info">Локальный адаптер: сообщения фиксируются без реальной отправки через внешние email/SMS/push-сервисы.</div>
+<section class="card"><div class="table-wrap" th:if="${!notifications.isEmpty()}"><table><thead><tr><th>Дата</th><th>Заявка</th><th>Канал</th><th>Получатель</th><th>Сообщение</th><th>Статус</th></tr></thead><tbody><tr th:each="notification : ${notifications}"><td class="nowrap" th:text="${#temporals.format(notification.sentAt, 'dd.MM.yyyy HH:mm')}"></td><td><a class="mono" th:href="@{/claims/{id}(id=${notification.claim.id})}" th:text="${#strings.substring(notification.claim.id,0,8)}"></a></td><td th:text="${notification.channel.label}"></td><td th:text="${notification.recipient}"></td><td th:text="${#strings.abbreviate(notification.message,100)}"></td><td><span class="badge" th:classappend="'status-' + ${notification.status}" th:text="${notification.status.label}"></span></td></tr></tbody></table></div><div class="empty" th:if="${notifications.isEmpty()}">Уведомлений пока нет</div></section>
+</main></body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">
+ <defs>
+  <g id="volt-head" transform="translate(-32 -32)"><path d="M10 26 6 8l17 9q10-2 18 0L58 8l-4 18C67 67-3 67 10 26Z" fill="#171713"/>
+ <g fill="#ffda38"><ellipse cx="25" cy="33" rx="6" ry="10"/><ellipse cx="41" cy="33" rx="6" ry="10"/><ellipse cx="33" cy="45" rx="13" ry="7"/></g>
+ <path d="M28 42q5-4 10 0l-5 4Z"/><ellipse cx="28" cy="35" rx="3" ry="6"/><ellipse cx="44" cy="35" rx="3" ry="6"/>
+ <path d="M19 18 18 8Q28 1 43 7l1 10 6 3q-12 5-31-2Z" fill="#171713" stroke="#ffda38" stroke-width="1.5"/><path d="M31 7h6l-5 4h3l-8 5 3-4h-3Z" fill="#ffda38"/>
+</g>
+  <g id="volt-base"><ellipse cx="50" cy="92" rx="37" ry="3" fill="#191916" opacity=".18"/><path d="M30 90V65q19-22 40 0v25Z" fill="#191916"/></g>
+  <g id="volt-paw" stroke="#191916" stroke-width="2.6" fill="#fffdf3"><path d="M-14 3C-18-14 12-15 14 0S-10 14-14 3Z"/><path d="M-6 10v-8m9 8V3"/></g>
+  <path id="volt-spark" d="M0-12 3-3 10 0 3 3 0 12-3 3-10 0-3-3Z"/>
+ </defs>
+ <g id="pose-peek"><use href="#volt-base"/><use href="#volt-head" transform="translate(52 43) rotate(9) scale(1.25)"/><use href="#volt-paw" x="24" y="81"/><use href="#volt-paw" x="76" y="81"/></g>
+ <g id="pose-search" transform="translate(100)"><use href="#volt-base"/><use href="#volt-head" transform="translate(43 48) rotate(-17) scale(1.24)"/><path d="M71 59 86 83" stroke="#191916" stroke-width="8"/><circle cx="61" cy="46" r="18" stroke="#191916" stroke-width="5" fill="#fff" fill-opacity=".4"/><use href="#volt-paw" x="81" y="77"/></g>
+ <g id="pose-done" transform="translate(200)"><use href="#volt-base"/><use href="#volt-head" transform="translate(49 35) rotate(-5) scale(1.14)"/><use href="#volt-paw" transform="translate(17 60) rotate(-55)"/><use href="#volt-paw" transform="translate(83 55) rotate(65)"/><use href="#volt-spark" x="86" y="16"/><use href="#volt-spark" x="9" y="33"/></g>
+</svg>

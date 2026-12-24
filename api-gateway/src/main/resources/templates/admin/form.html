@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Учётная запись')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1 th:text="${item.id==null?'Новый пользователь':'Учётная запись'}"></h1></div>
+<form class="card" th:action="@{/admin/users}" method="post" autocomplete="off">
+<input type="hidden" name="id" th:value="${item.id}"><div class="form-grid">
+<div class="field"><label for="fullName">ФИО</label><input id="fullName" name="fullName" th:value="${item.fullName}" required maxlength="255"></div>
+<div class="field"><label for="username">Логин</label><input id="username" name="username" th:value="${item.username}" required th:readonly="${item.id!=null}" pattern="[A-Za-z0-9_.\-]{4,50}"></div>
+<div class="field"><label for="role">Роль</label><select name="role" id="role" required><option value="">Выберите роль</option><option th:each="r : ${roles}" th:value="${r}" th:selected="${r==item.role}" th:text="${r.label}"></option></select></div>
+<div class="field"><label for="enabled">Доступ</label><select id="enabled" name="enabled"><option value="true" th:selected="${item.enabled}">Активен</option><option value="false" th:selected="${!item.enabled}">Заблокирован</option></select></div>
+<div class="field field-full" data-role-field="ENGINEER"><label for="engineerId">Карточка инженера</label><select id="engineerId" name="engineerId"><option value="">Выберите карточку</option><option th:each="person : ${engineers}" th:value="${person.id}" th:selected="${person.id==item.engineerId}" th:text="|${person.fullName} · ${person.serviceCenter}|"></option></select></div>
+<div class="field field-full" data-role-field="CUSTOMER"><label for="customerId">Карточка клиента</label><select id="customerId" name="customerId"><option value="">Выберите карточку</option><option th:each="person : ${customers}" th:value="${person.id}" th:selected="${person.id==item.customerId}" th:text="|${person.fullName} · ${person.phone}|"></option></select></div>
+<div class="field"><label for="newPass">Новый пароль пользователя</label><input id="newPass" name="password" type="password" autocomplete="new-password" minlength="8" th:required="${item.id==null}"><small class="muted" th:if="${item.id!=null}">Оставьте пустым, чтобы сохранить текущий пароль.</small></div>
+<div class="field"><label for="confirm">Ваш пароль администратора</label><input id="confirm" name="confirmation" type="password" autocomplete="current-password" required></div></div>
+<div class="form-actions"><button class="btn btn-primary">Сохранить</button><a class="btn btn-secondary" href="/admin/users">Отмена</a></div></form>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

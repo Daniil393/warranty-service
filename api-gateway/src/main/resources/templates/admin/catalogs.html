@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Справочники')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Справочники</h1></div><div class="card"><a class="activity-row" href="/rules"><svg aria-hidden="true"><use href="#icon-shield-check"/></svg><span>Правила гарантии</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/issue-types"><svg aria-hidden="true"><use href="#icon-wrench"/></svg><span>Типы неисправностей</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/engineers"><svg aria-hidden="true"><use href="#icon-user-round-check"/></svg><span>Инженеры и сервисные центры</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/notification-templates"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span>Шаблоны уведомлений</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a></div>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ремонты')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+    <div class="page-heading"><div><h1 th:text="${historyView ? 'История работ' : (currentAccount.role.name() == 'ENGINEER' ? 'Мои ремонты' : 'Ремонты')}"></h1><p>Диагностика, выполненные работы, детали и результаты.</p></div></div>
+    <nav class="scopes" aria-label="Ремонты"><a href="/repairs" th:attr="aria-current=${!historyView?'page':null}">Ремонты</a><a href="/repairs?view=history" th:attr="aria-current=${historyView?'page':null}">История работ</a><span th:text="|Записей ${repairs.size()}|"></span></nav><section class="card"><div class="table-wrap" th:if="${!repairs.isEmpty()}"><table><thead><tr><th>Заявка</th><th>Товар</th><th>Инженер / центр</th><th>Начат</th><th>Результат</th><th>Статус заявки</th></tr></thead><tbody>
+        <tr th:each="repair : ${repairs}"><td><a class="cell-main mono" th:href="@{/repairs/{id}(id=${repair.id})}" th:text="${#strings.substring(repair.claim.id,0,8)}"></a></td><td th:text="${repair.claim.product.model}"></td><td><span class="cell-main" th:text="${repair.engineer.fullName}"></span><div class="cell-sub" th:text="${repair.engineer.serviceCenter}"></div></td><td th:text="${#temporals.format(repair.startedAt, 'dd.MM.yyyy HH:mm')}"></td><td th:text="${repair.result != null ? repair.result.label : 'В работе'}"></td><td><span class="badge" th:classappend="'status-' + ${repair.claim.status}" th:text="${repair.claim.status.label}"></span></td></tr>
+    </tbody></table></div><div class="empty" th:if="${repairs.isEmpty()}">Ремонтные кейсы появятся после назначения инженера на заявку</div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body>
+</html>

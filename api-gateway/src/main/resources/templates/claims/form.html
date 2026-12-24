@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Новая заявка')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main" style="max-width:940px">
+    <div class="page-heading"><div><div class="eyebrow">Гарантийное обслуживание</div><h1>Новая заявка</h1><p>После отправки система автоматически проверит срок и правила гарантии.</p></div></div>
+    <section class="card"><form th:action="@{/claims}" method="post" enctype="multipart/form-data">
+        <div class="form-grid">
+            <h2 class="field-full">Оборудование</h2><div class="field field-full"><label for="productId">Товар</label>
+<select id="productId" name="productId" required>
+<option value="" disabled selected th:if="${selectedProductId==null}">Выберите зарегистрированный товар</option>
+<option disabled th:if="${products.isEmpty()}">Обратитесь к дилеру для регистрации товара</option>
+<option th:each="product : ${products}" th:value="${product.id}" th:text="|${product.model} · ${product.serialNumber}|" th:selected="${selectedProductId==product.id}"></option></select></div>
+            <h2 class="field-full">Неисправность</h2><div class="field field-full"><label for="issueType">Тип неисправности</label><select id="issueType" name="issueType" required><option value="" disabled selected>Выберите из справочника</option><option th:each="issue : ${issueTypes}" th:value="${issue.name}" th:text="${issue.name}" th:title="${issue.description}"></option></select></div>
+            <div class="field field-full"><label for="description">Описание проблемы</label><textarea id="description" name="description" maxlength="2000" placeholder="Когда возникла неисправность, как проявляется, что предшествовало поломке"></textarea></div>
+<h2 class="field-full">Фотографии</h2>
+
+<div class="field"><label for="serialPhoto">Фото серийного номера</label><input id="serialPhoto" name="serialPhoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><span class="field-hint">JPG или PNG, до 5 МБ.</span></div>
+            <div class="field"><label for="defectPhoto">Фото дефекта</label><input id="defectPhoto" name="defectPhoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><span class="field-hint">JPG или PNG, до 5 МБ.</span></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit" th:disabled="${products.isEmpty()}">Отправить заявку</button><a class="btn btn-secondary" th:href="@{/claims}">Отмена</a></div>
+    </form></section>
+</main></body>
+</html>

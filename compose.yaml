@@ -1,0 +1,166 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: warranty
+      POSTGRES_PASSWORD: warranty
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warranty -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: warranty
+      RABBITMQ_DEFAULT_PASS: warranty
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: customer-service
+    environment:
+      CUSTOMER_DB_URL: jdbc:postgresql://postgres:5432/customer_db
+      WARRANTY_SERVICE_URL: http://warranty-service:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  warranty-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: warranty-service
+    environment:
+      WARRANTY_DB_URL: jdbc:postgresql://postgres:5432/warranty_db
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      CLAIMS_SERVICE_URL: http://claims-service:8083
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+    depends_on:
+      postgres:
+        condition: service_healthy
+      customer-service:
+        condition: service_started
+
+  repair-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: repair-service
+    environment:
+      REPAIR_DB_URL: jdbc:postgresql://postgres:5432/repair_db
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      CLAIMS_SERVICE_URL: http://claims-service:8083
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+    depends_on:
+      postgres:
+        condition: service_healthy
+      customer-service:
+        condition: service_started
+
+  claims-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: claims-service
+    environment:
+      CLAIMS_DB_URL: jdbc:postgresql://postgres:5432/claims_db
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      WARRANTY_SERVICE_URL: http://warranty-service:8082
+      REPAIR_SERVICE_URL: http://repair-service:8084
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      warranty-service:
+        condition: service_started
+      repair-service:
+        condition: service_started
+
+  document-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: document-service
+    environment:
+      DOCUMENT_DB_URL: jdbc:postgresql://postgres:5432/document_db
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      WARRANTY_SERVICE_URL: http://warranty-service:8082
+      CLAIMS_SERVICE_URL: http://claims-service:8083
+    volumes:
+      - documents-data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: notification-service
+    environment:
+      NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notification_db
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      CLAIMS_SERVICE_URL: http://claims-service:8083
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: api-gateway
+    environment:
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      WARRANTY_SERVICE_URL: http://warranty-service:8082
+      CLAIMS_SERVICE_URL: http://claims-service:8083
+      REPAIR_SERVICE_URL: http://repair-service:8084
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+      DOCUMENT_SERVICE_URL: http://document-service:8086
+    ports:
+      - "8080:8080"
+    depends_on:
+      customer-service:
+        condition: service_started
+      warranty-service:
+        condition: service_started
+      claims-service:
+        condition: service_started
+      repair-service:
+        condition: service_started
+      document-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  documents-data:

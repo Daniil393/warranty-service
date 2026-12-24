@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${productId == null ? 'Регистрация товара' : 'Редактирование товара'})}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main" style="max-width:980px">
+    <div class="page-heading"><div><div class="eyebrow">Учёт покупки</div><h1 th:text="${productId == null ? 'Регистрация товара' : 'Редактирование товара'}"></h1><p>Срок гарантии подставляется из выбранного правила.</p></div></div>
+    <section class="card"><form th:action="${productId == null} ? @{/products} : @{/products/{id}(id=${productId})}" method="post" enctype="multipart/form-data" th:object="${productForm}">
+        <div class="form-grid">
+            <div class="field field-full"><label for="customerId">Владелец</label><select id="customerId" th:field="*{customerId}" required th:disabled="${productId != null}"><option value="" disabled>Выберите клиента</option><option th:each="customer : ${customers}" th:value="${customer.id}" th:text="${customer.fullName + ' · ' + customer.phone}"></option></select><input type="hidden" th:field="*{customerId}" th:if="${productId != null}"><span class="field-error" th:errors="*{customerId}"></span><span class="field-hint" th:if="${productId == null and currentAccount.role.name() != 'CUSTOMER'}">Нового клиента можно создать в разделе «Клиенты».</span></div>
+            <div class="field"><label for="model">Модель товара</label><input id="model" th:field="*{model}" maxlength="255" required placeholder="Например, DemoBook X15"><span class="field-error" th:errors="*{model}"></span></div>
+            <div class="field"><label for="serialNumber">Серийный номер</label><input id="serialNumber" th:field="*{serialNumber}" maxlength="100" required><span class="field-error" th:errors="*{serialNumber}"></span></div>
+            <div class="field"><label for="purchaseDate">Дата покупки</label><input id="purchaseDate" th:field="*{purchaseDate}" type="date" required><span class="field-error" th:errors="*{purchaseDate}"></span></div>
+            <div class="field"><label for="purchasePlace">Место покупки</label><input id="purchasePlace" th:field="*{purchasePlace}" maxlength="255"><span class="field-error" th:errors="*{purchasePlace}"></span></div>
+            <div class="field"><label for="warrantyRuleId">Категория / правило гарантии</label><select id="warrantyRuleId" th:field="*{warrantyRuleId}" data-warranty-rule><option value="">Без правила — указать срок вручную</option><option th:each="rule : ${rules}" th:value="${rule.id}" th:text="${rule.modelCategory}" th:attr="data-months=${rule.warrantyMonths}"></option></select><span class="field-error" th:errors="*{warrantyRuleId}"></span></div>
+            <div class="field"><label for="warrantyMonths">Срок гарантии, месяцев</label><input id="warrantyMonths" th:field="*{warrantyMonths}" type="number" min="1" max="120" required data-warranty-months><span class="field-error" th:errors="*{warrantyMonths}"></span></div>
+            <div class="field field-full" th:if="${productId == null}"><label for="receipt">Скан или фото чека</label><input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="field-hint">JPG, PNG или PDF, до 5 МБ. При загрузке чека товар отмечается как подтверждённый.</span></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Сохранить товар</button><a class="btn btn-secondary" th:href="@{/products}">Отмена</a></div>
+    </form></section>
+</main></body>
+</html>

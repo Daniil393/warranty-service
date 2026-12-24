@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Профиль')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Профиль</h1></div><div class="grid grid-2"><section class="card"><h2>Личные данные</h2><dl class="definition-list"><dt>ФИО</dt><dd th:text="${currentAccount.fullName}"></dd><dt>Логин</dt><dd th:text="${currentAccount.username}"></dd><dt>Роль</dt><dd th:text="${currentAccount.role.label}"></dd><th:block th:if="${currentAccount.customer!=null}"><dt>Телефон</dt><dd th:text="${currentAccount.customer.phone}"></dd><dt>Почта</dt><dd th:text="${currentAccount.customer.email ?: 'Не указана'}"></dd></th:block></dl></section>
+<section class="card"><h2>Интерфейс</h2><div class="field"><label for="pageSize">Строк на странице</label><select id="pageSize"><option>10</option><option>20</option><option>50</option></select><span class="field-hint">Настройка сохраняется в этом браузере.</span></div><form class="form-actions" th:action="@{/logout}" method="post"><button class="btn btn-secondary"><svg aria-hidden="true"><use href="#icon-log-out"/></svg>Выйти из системы</button></form></section></div>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Клиенты')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+    <div class="page-heading"><div><h1>Клиенты</h1><p>Контактные данные, товары и история обращений.</p></div><a th:if="${currentAccount.role.name()!='MANAGER'}" class="btn btn-primary" th:href="@{/customers/new}">Добавить клиента</a></div>
+    <section class="card card-flat">
+        <form class="filter-form" th:action="@{/customers}" method="get"><div class="field field-grow"><label for="query">Поиск по ФИО, телефону или email</label><input id="query" name="query" th:value="${query}" placeholder="Начните вводить данные"></div><button class="btn btn-secondary" type="submit">Найти</button><a class="btn btn-link" th:href="@{/customers}">Сбросить</a></form>
+    </section>
+    <section class="card">
+        <div class="table-wrap" th:if="${!customers.isEmpty()}"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Email</th><th>Зарегистрирован</th><th></th></tr></thead><tbody>
+        <tr th:each="customer : ${customers}"><td><a class="cell-main" th:href="@{/customers/{id}(id=${customer.id})}" th:text="${customer.fullName}"></a><div class="cell-sub mono" th:text="${customer.id}"></div></td><td th:text="${customer.phone}"></td><td th:text="${customer.email != null ? customer.email : '—'}"></td><td th:text="${#temporals.format(customer.createdAt, 'dd.MM.yyyy')}"></td><td><a th:if="${currentAccount.role.name()!='MANAGER'}" class="btn btn-secondary btn-small" th:href="@{/customers/{id}/edit(id=${customer.id})}">Изменить</a></td></tr>
+        </tbody></table></div><div class="empty" th:if="${customers.isEmpty()}">Клиенты не найдены</div>
+    </section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body>
+</html>

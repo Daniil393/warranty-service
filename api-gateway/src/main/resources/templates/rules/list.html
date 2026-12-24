@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Правила гарантии')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+    <div class="page-heading"><div><div class="eyebrow">Администрирование</div><h1>Правила гарантии</h1><p>Категории, сроки и исключения из гарантийного покрытия.</p></div><a class="btn btn-primary" th:href="@{/rules/new}">Добавить правило</a></div>
+    <div class="heading-actions" style="margin-bottom:20px"><a class="btn btn-secondary btn-small" th:href="@{/issue-types}">Типы неисправностей</a><a class="btn btn-secondary btn-small" th:href="@{/engineers}">Инженеры и центры</a><a class="btn btn-secondary btn-small" th:href="@{/notification-templates}">Шаблоны уведомлений</a></div>
+    <section class="card"><div class="table-wrap" th:if="${!rules.isEmpty()}"><table><thead><tr><th>Категория</th><th>Срок</th><th>Исключения</th><th></th></tr></thead><tbody><tr th:each="rule : ${rules}"><td class="cell-main" th:text="${rule.modelCategory}"></td><td th:text="${rule.warrantyMonths} + ' мес.'"></td><td th:text="${rule.excludedIssues != null ? rule.excludedIssues : '—'}"></td><td class="nowrap"><a class="btn btn-secondary btn-small" th:href="@{/rules/{id}/edit(id=${rule.id})}">Изменить</a> <form class="actions-form" th:action="@{/rules/{id}/delete(id=${rule.id})}" method="post"><button class="btn btn-danger btn-small" type="submit" data-confirm="Удалить правило гарантии?">Удалить</button></form></td></tr></tbody></table></div><div class="empty" th:if="${rules.isEmpty()}">Правила не добавлены</div></section>
+</main></body>
+</html>

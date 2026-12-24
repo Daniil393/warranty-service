@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title} + ' — Warranty Service'">Warranty Service</title>
+<meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+<meta name="theme-color" content="#151614">
+<link rel="icon" href="/images/favicon.svg">
+<script>
+try { if (localStorage.getItem('ws-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+</script>
+<link rel="preload" href="/fonts/golos-ru.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css?v=talon1">
+<link rel="stylesheet" href="/css/talon.css?v=1">
+<script defer src="/js/app.js?v=talon1"></script>
+</head>
+<body>
+<span th:fragment="brand" class="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 3.5H27Q31.5 3.5 31.5 8V12.5A3.5 3.5 0 0 0 31.5 19.5V24Q31.5 28.5 27 28.5H5Q.5 28.5 .5 24V19.5A3.5 3.5 0 0 0 .5 12.5V8Q.5 3.5 5 3.5ZM5 9H9.5L11.5 17L14 9H18L20.5 17L22.5 9H27L23.5 20Q22.7 23 20.5 23Q18 23 17.4 20L16 15L14.6 20Q14 23 11.5 23Q9.3 23 8.5 20Z" fill-rule="evenodd"/></svg><span translate="no">Warranty Service</span></span>
+<button th:fragment="theme" type="button" class="icon-button theme-toggle" aria-label="Сменить тему">
+<svg aria-hidden="true"><use href="#icon-sun"/></svg><svg aria-hidden="true"><use href="#icon-moon"/></svg>
+</button>
+<a th:fragment="profile" class="profile" href="/profile" title="Профиль">
+<span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(currentAccount.fullName,0,1))}"></span>
+<span class="who"><b th:text="${currentAccount.fullName}"></b><small th:text="${currentAccount.role.label}"></small></span></a>
+<th:block th:fragment="nav">
+<svg th:replace="~{sprite :: icons}"></svg>
+<span th:if="${notice}" th:attr="data-toast=${notice}" hidden></span>
+<a class="skip" href="#workspace">К содержимому</a>
+<th:block th:if="${currentAccount != null}" th:with="r=${currentAccount.role.name()},admin=${r=='ADMIN'},ops=${admin or r=='MANAGER' or r=='OPERATOR'},eng=${r=='ENGINEER'},client=${r=='CUSTOMER'}">
+<header class="topbar"><div class="topbar-inner container" th:attr="data-role=${r}">
+<a class="mast" href="/" aria-label="Warranty Service · Обзор"><span th:replace="~{fragments :: brand}"></span></a>
+<nav class="shortcuts" aria-label="Разделы">
+<a href="/">Обзор</a>
+<a href="/claims" th:unless="${r=='DEALER'}" th:text="${eng?'Задачи':'Заявки'}"></a>
+<a href="/engineers" th:if="${ops}">Команда</a>
+<a href="/repairs" th:if="${eng}">Ремонт</a>
+<a href="/products" th:if="${client or r=='DEALER'}">Техника</a>
+<a href="/customers" th:if="${r=='DEALER'}">Клиенты</a>
+<button type="button" popovertarget="sections">Ещё <svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+</nav>
+<div class="tools">
+<button th:replace="~{fragments :: theme}"></button>
+<button type="button" class="icon-button" data-open="search-dialog" title="Поиск · Ctrl K" aria-label="Поиск"><svg aria-hidden="true"><use href="#icon-search"/></svg></button>
+<a class="icon-button" href="/notifications" th:if="${r!='DEALER'}" aria-label="Уведомления" title="Уведомления"><svg aria-hidden="true"><use href="#icon-bell"/></svg></a>
+<button type="button" class="user-menu" popovertarget="account-panel" th:attr="aria-label=|Профиль · ${currentAccount.fullName}|">
+<span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(currentAccount.fullName,0,1))}"></span><svg aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+</button>
+</div>
+<div id="sections" popover class="flyout"><nav class="nav" aria-label="Все разделы">
+<a href="/" title="Главная" aria-label="Главная" ><svg aria-hidden="true"><use href="#icon-layout-dashboard"/></svg><span>Главная</span></a>
+
+<a href="/claims" title="Заявки" aria-label="Заявки" th:if="${ops and !admin}"><svg aria-hidden="true"><use href="#icon-inbox"/></svg><span>Заявки</span></a>
+<a href="/claims" title="Все заявки" aria-label="Все заявки" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-inbox"/></svg><span>Все заявки</span></a>
+<a href="/claims" title="Мои заявки" aria-label="Мои заявки" th:if="${client}"><svg aria-hidden="true"><use href="#icon-inbox"/></svg><span>Мои заявки</span></a>
+<a href="/claims/new" title="Создание заявки" aria-label="Создание заявки" th:if="${client}"><svg aria-hidden="true"><use href="#icon-plus"/></svg><span>Создание заявки</span></a>
+<a href="/claims" title="Мои задачи" aria-label="Мои задачи" th:if="${eng}"><svg aria-hidden="true"><use href="#icon-clipboard-list"/></svg><span>Мои задачи</span></a>
+<a href="/claims?status=DIAGNOSTICS" title="Диагностика" aria-label="Диагностика" th:if="${eng}"><svg aria-hidden="true"><use href="#icon-stethoscope"/></svg><span>Диагностика</span></a>
+
+<a href="/repairs" title="Ремонт" aria-label="Ремонт" th:if="${ops or eng}"><svg aria-hidden="true"><use href="#icon-wrench"/></svg><span>Ремонт</span></a>
+<a href="/repairs?view=history" title="История работ" aria-label="История работ" th:if="${eng}"><svg aria-hidden="true"><use href="#icon-history"/></svg><span>История работ</span></a>
+
+<a href="/customers" title="Клиенты" aria-label="Клиенты" th:if="${ops or r=='DEALER'}"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Клиенты</span></a>
+<a href="/products" title="Электротовары" aria-label="Электротовары" th:if="${!client and !eng}"><svg aria-hidden="true"><use href="#icon-package"/></svg><span>Электротовары</span></a>
+<a href="/products" title="Мои товары" aria-label="Мои товары" th:if="${client}"><svg aria-hidden="true"><use href="#icon-package"/></svg><span>Мои товары</span></a>
+
+<a href="/engineers" title="Инженеры" aria-label="Инженеры" th:if="${ops}"><svg aria-hidden="true"><use href="#icon-user-round-check"/></svg><span>Инженеры</span></a>
+<a href="/documents" title="Документы" aria-label="Документы" th:if="${ops or client}"><svg aria-hidden="true"><use href="#icon-folder-open"/></svg><span>Документы</span></a>
+
+<div class="side-divider" th:if="${ops}"></div>
+<a href="/admin/users" title="Пользователи" aria-label="Пользователи" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Пользователи</span></a>
+<a href="/admin/roles" title="Роли и права" aria-label="Роли и права" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-shield-check"/></svg><span>Роли и права</span></a>
+<a href="/admin/catalogs" title="Справочники" aria-label="Справочники" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-book-open"/></svg><span>Справочники</span></a>
+
+<a href="/reports" title="Аналитика и отчёты" aria-label="Аналитика и отчёты" th:if="${admin or r=='MANAGER'}"><svg aria-hidden="true"><use href="#icon-chart-no-axes-column"/></svg><span>Аналитика и отчёты</span></a>
+<a href="/audit" title="Журнал действий" aria-label="Журнал действий" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-scroll-text"/></svg><span>Журнал действий</span></a>
+<a href="/admin/settings" title="Настройки" aria-label="Настройки" th:if="${admin}"><svg aria-hidden="true"><use href="#icon-settings"/></svg><span>Настройки</span></a>
+
+<a href="/notifications" title="Уведомления" aria-label="Уведомления" th:if="${!admin and r!='DEALER'}"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span>Уведомления</span></a>
+
+</nav></div>
+<div id="account-panel" popover class="flyout"><a th:replace="~{fragments :: profile}"></a>
+<form th:action="@{/logout}" method="post"><button type="submit" class="logout-button" aria-label="Выйти из системы" title="Выйти"><svg aria-hidden="true"><use href="#icon-log-out"/></svg><span>Выйти из системы</span></button></form>
+</div>
+<dialog id="search-dialog" aria-label="Поиск">
+<form class="global-search field" th:action="${r=='DEALER'} ? @{/products} : @{/claims}" method="get">
+<label for="quick-search" th:text="${r=='DEALER'?'Поиск товаров':'Поиск заявок'}"></label>
+<div class="inline"><input id="quick-search" name="query" type="search" autofocus th:placeholder="${r=='DEALER'?'Модель или серийный номер':'Номер, модель или клиент'}"><button type="submit" class="btn btn-primary">Найти</button></div>
+</form>
+<form method="dialog"><button class="btn btn-link">Закрыть</button></form></dialog>
+</div></header>
+</th:block>
+<header class="public-head container" th:if="${currentAccount == null}"><a href="/login" aria-label="Warranty Service · Вход"><span th:replace="~{fragments :: brand}"></span></a><div class="tools"><button th:replace="~{fragments :: theme}"></button><a href="/login" class="btn btn-secondary">Войти</a></div></header>
+</th:block>
+<span th:fragment="device(model)" class="product-art" aria-hidden="true" th:attr="data-product=${model}"><svg><use href="#icon-package"/></svg></span>
+<footer th:fragment="footer" class="footer"><a href="/track"><svg aria-hidden="true"><use href="#icon-search"/></svg>Отследить заявку</a></footer>
+<div class="empty" th:fragment="empty(message)" th:text="${message}"></div>
+</body></html>

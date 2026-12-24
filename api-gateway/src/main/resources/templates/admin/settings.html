@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Настройки системы')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Настройки системы</h1></div><div class="card"><a class="activity-row" href="/rules"><svg aria-hidden="true"><use href="#icon-shield"/></svg><span>Условия гарантии</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/notification-templates"><svg aria-hidden="true"><use href="#icon-mail"/></svg><span>Шаблоны уведомлений</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/admin/roles"><svg aria-hidden="true"><use href="#icon-user-cog"/></svg><span>Права пользователей</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a class="activity-row" href="/profile"><svg aria-hidden="true"><use href="#icon-settings"/></svg><span>Интерфейс и профиль</span><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a></div>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

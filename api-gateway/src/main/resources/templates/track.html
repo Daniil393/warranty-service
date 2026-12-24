@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Отслеживание заявки')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container main track-page" style="max-width:980px">
+    <div class="page-heading"><span class="barcode" aria-hidden="true"></span><div><h1>Статус заявки</h1><p>Введите полный номер, который вы получили при подаче заявки.</p></div></div>
+    <section class="card">
+        <form class="filter-form" th:action="@{/track}" method="get">
+            <div class="field field-grow"><label for="claimId">Номер заявки</label><input id="claimId" name="claimId" maxlength="36" th:value="${claimId}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required></div>
+            <button class="btn btn-primary" type="submit">Найти заявку</button>
+        </form>
+    </section>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <div th:if="${claim != null}" class="grid grid-sidebar">
+        <section class="card warranty-hero">
+            <div class="card-header" th:attr="data-live-claim=${claim.id},data-status=${claim.status}"><h2>Заявка <span class="mono" th:text="${claim.id}"></span></h2><span class="badge" th:classappend="'status-' + ${claim.status}" th:text="${claim.status.label}"></span></div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

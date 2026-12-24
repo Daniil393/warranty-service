@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Правило гарантии')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main" style="max-width:850px"><div class="page-heading"><div><div class="eyebrow">Справочник</div><h1 th:text="${rule.id == null ? 'Новое правило' : 'Редактирование правила'}"></h1><p>Исключения перечисляются через запятую, точку с запятой или с новой строки.</p></div></div>
+<section class="card"><form th:action="${rule.id == null} ? @{/rules} : @{/rules/{id}(id=${rule.id})}" method="post" th:object="${rule}"><div class="form-grid"><div class="field"><label for="modelCategory">Категория модели</label><input id="modelCategory" th:field="*{modelCategory}" required maxlength="255"><span class="field-error" th:errors="*{modelCategory}"></span></div><div class="field"><label for="warrantyMonths">Срок, месяцев</label><input id="warrantyMonths" th:field="*{warrantyMonths}" type="number" min="1" max="120" required><span class="field-error" th:errors="*{warrantyMonths}"></span></div><div class="field field-full"><label for="excludedIssues">Исключения</label><textarea id="excludedIssues" th:field="*{excludedIssues}" maxlength="2000" placeholder="Механические повреждения; Залитие"></textarea><span class="field-error" th:errors="*{excludedIssues}"></span></div></div><div class="form-actions"><button class="btn btn-primary" type="submit">Сохранить</button><a class="btn btn-secondary" th:href="@{/rules}">Отмена</a></div></form></section>
+</main></body>
+</html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Шаблоны уведомлений')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main"><div class="page-heading"><div><h1>Шаблоны уведомлений</h1><p>Тексты сообщений для событий жизненного цикла заявки.</p></div><div class="heading-actions"><a class="btn btn-secondary" th:href="@{/rules}">Справочники</a><a class="btn btn-primary" th:href="@{/notification-templates/new}">Добавить шаблон</a></div></div>
+<div class="alert alert-info">Переменные: <span class="mono">{claimId}</span>, <span class="mono">{status}</span>, <span class="mono">{model}</span>. В демонстрационном режиме сообщения только записываются в журнал.</div>
+<section class="card"><div class="table-wrap" th:if="${!templates.isEmpty()}"><table><thead><tr><th>Событие</th><th>Канал</th><th>Тема</th><th>Текст</th><th>Активен</th><th></th></tr></thead><tbody><tr th:each="template : ${templates}"><td class="cell-main" th:text="${template.eventType}"></td><td th:text="${template.channel.label}"></td><td th:text="${template.subject}"></td><td th:text="${#strings.abbreviate(template.bodyTemplate,80)}"></td><td th:text="${template.active ? 'Да' : 'Нет'}"></td><td class="nowrap"><a class="btn btn-secondary btn-small" th:href="@{/notification-templates/{id}/edit(id=${template.id})}">Изменить</a> <form class="actions-form" th:action="@{/notification-templates/{id}/delete(id=${template.id})}" method="post"><button class="btn btn-danger btn-small" type="submit" data-confirm="Удалить шаблон?">Удалить</button></form></td></tr></tbody></table></div><div class="empty" th:if="${templates.isEmpty()}">Шаблоны не добавлены</div></section>
+</main></body>
+</html>

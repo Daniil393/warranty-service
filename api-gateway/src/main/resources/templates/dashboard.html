@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Главная')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main desk">
+<th:block th:with="r=${currentAccount.role.name()},client=${r=='CUSTOMER'},eng=${r=='ENGINEER'},dealer=${r=='DEALER'}">
+<section class="daily">
+<div class="greeting"><div class="date"><svg aria-hidden="true"><use href="#icon-calendar-days"/></svg><span th:text="${today}"></span></div>
+<h1 th:text="|Привет, ${#strings.substringBefore(currentAccount.fullName + ' ', ' ')}!|"></h1>
+<p th:if="${dealer}" th:text="|Товаров в каталоге · ${productCount}|"></p>
+<p th:if="${eng}" th:text="|Назначено задач · ${counts.get('assigned')}|"></p>
+<a class="today" th:unless="${dealer or eng}" href="/claims?view=today" th:with="n=${counts.get('today')}"
+ th:text="|${n} ${n%100>=11 and n%100<=14 ? 'заявок' : (n%10==1 ? 'заявка' : (n%10>=2 and n%10<=4 ? 'заявки' : 'заявок'))} за сегодня|"></a>
+<a class="btn btn-primary" href="/products/new" th:if="${dealer}"><svg aria-hidden="true"><use href="#icon-plus"/></svg>Добавить товар</a>
+<a class="btn btn-primary" href="/claims/new" th:if="${client}"><svg aria-hidden="true"><use href="#icon-plus"/></svg>Новая заявка</a>
+<a class="btn btn-primary" href="/reports" th:if="${r=='MANAGER'}">Отчёты</a>
+<a class="btn btn-primary" href="/repairs" th:if="${eng}"><svg aria-hidden="true"><use href="#icon-wrench"/></svg>Мои ремонты</a>
+</div>
+<span class="volt" aria-hidden="true"></span>
+<nav class="tear" aria-label="Сводка">
+<a th:each="m : ${metrics}" th:href="@{/claims(view=${m.key})}" th:classappend="${m.key=='late'?'overdue':''}">
+<span th:text="${m.label}"></span><b th:text="${counts.get(m.key)}"></b><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<th:block th:if="${dealer}"><a href="/products">Все товары<b th:text="${productCount}"></b><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a href="/customers">Клиенты<svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<a href="/profile">Профиль<svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a></th:block>
+</nav></section>
+<div class="spread" th:unless="${client or eng or dealer}">
+<section class="queue-block">
+<div class="card-header"><h2>Очередь заявок</h2>
+<div class="toggle" aria-label="Порядок заявок" role="group"><button type="button" aria-pressed="true" data-queue="due">По сроку</button><button type="button" aria-pressed="false" data-queue="recent">Последние</button></div></div>
+<div th:each="mode : ${ {'due', 'recent'} }" th:id="${mode}" th:hidden="${mode=='recent'}"
+     th:with="list=${mode=='due'?deadlines:claims}">
+<a class="queue-row" th:each="item : ${list}" th:href="@{/claims/{id}(id=${item.id})}" th:with="late=${queue.late.contains(item.id)},repair=${queue.assignments[item.id]}">
+<span th:replace="~{fragments :: device(${item.product.model})}"></span>
+<span class="subject"><strong th:text="${item.product.model}"></strong><small th:text="${item.issueType}"></small></span>
+<span class="badge" th:classappend="|status-${item.status}|" th:text="${item.status.label}"></span>
+<span class="when" th:classappend="${late?'text-danger':''}">
+<span th:if="${!item.status.isFinal()}"><svg aria-hidden="true"><use href="#icon-clock-3"/></svg><time th:text="${#temporals.format(item.dueAt ?: item.createdAt,'dd MMM, HH:mm')}"></time></span>
+<small th:text="${late?'Просрочено':(repair?.engineer!=null?repair.engineer.fullName:(item.status.isFinal()?'Завершена':(item.assignedEngineerId!=null?'Назначен':'Не назначен')))}"></small></span>
+<svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a>
+<p class="empty" th:if="${list.isEmpty()}">В очереди пока нет заявок.</p></div>
+<a class="all-link" href="/claims">Все заявки <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg></a></section>
+<aside>
+<section class="chart-card"><div class="card-header"><h2>Динамика</h2>
+<a class="period" th:href="@{/(days=${period==7?14:7},completed=${completed})}" th:text="|${period} дней ⇄|" title="Переключить период"></a></div>
+<div class="totals"><strong th:text="${chartTotal}"></strong><div>
+<a th:href="@{/(days=${period})}" th:attr="aria-current=${!completed?'true':null}">Поступило</a>
+<a th:href="@{/(days=${period},completed=true)}" th:attr="aria-current=${completed?'true':null}">Завершено</a>
+</div></div>
+<div class="bar-chart" th:classappend="${period == 14 ? 'fortnight' : ''}">
+<a class="bar-column" th:each="point : ${chartPoints}" th:href="@{/claims(day=${point.date},completed=${completed})}" th:title="|${point.label} — ${point.count}|"><div class="bar-track">
+<span class="bar-fill" th:style="|height:${point.height}%|"><span class="bar-value" th:text="${point.count}"></span></span></div><span class="bar-label" th:text="${point.label}"></span></a></div></section>
+<section class="load-team" th:if="${r=='ADMIN'}"><div class="card-header"><h2>Загрузка инженеров</h2><a href="/engineers" aria-label="Все инженеры"><svg aria-hidden="true"><use href="#icon-chevron-right"/></svg></a></div>
+<p class="muted" th:if="${workload.isEmpty()}">Активных ремонтов нет.</p>
+<div class="activity-row" th:each="e : ${workload}"><span class="avatar" th:text="${#strings.substring(e.key,0,1)}"></span><span th:text="${e.key}"></span><meter min="0" th:max="${maxLoad}" th:value="${e.value}" aria-label="Активные ремонты"></meter><b th:text="${e.value}"></b></div></section>
+</aside></div>
+<section class="bench" th:if="${eng}">
+<div><div class="card-header"><h2>Ближайшие сроки</h2><a href="/claims?status=DIAGNOSTICS">Диагностика</a></div>
+<a class="job" th:each="item : ${deadlines}" th:href="@{/claims/{id}(id=${item.id})}">
+<time class="mono" th:classappend="${queue.late.contains(item.id)?'text-danger':''}" th:text="${#temporals.format(item.dueAt ?: item.createdAt,'dd.MM HH:mm')}"></time>
+<span><strong th:text="${item.product.model}"></strong><small class="cell-sub mono" th:text="${item.product.serialNumber}"></small></span>
+<span th:text="${item.issueType}"></span><span class="badge" th:classappend="|status-${item.status}|" th:text="${item.status.label}"></span></a>
+<p th:if="${deadlines.isEmpty()}" class="empty">Сейчас нет открытых задач.</p></div>
+<aside class="card"><h2>Ремонтные работы</h2>
+<a th:each="item : ${queue.assignments.values()}" th:if="${item.finishedAt==null}" class="activity-row" th:href="@{/repairs/{id}(id=${item.id})}"><svg><use href="#icon-wrench"/></svg><span class="mono" th:text="|#${#strings.toUpperCase(#strings.substring(item.claimId,0,8))}|"></span><small th:text="${item.waitingForParts?'Ожидание деталей':(item.diagnosis==null?'Внести диагноз':'Открыть ремонт')}"></small></a>
+<a class="activity-row" href="/repairs?view=history">История работ <svg><use href="#icon-arrow-right"/></svg></a></aside></section>
+<div class="customer-desk" th:if="${client}">
+<section><div class="card-header"><h2>Моя техника в сервисе</h2><a href="/claims?view=active">Все активные</a></div>
+<a class="device" th:each="item : ${deadlines}" th:if="${!item.status.isFinal()}" th:href="@{/claims/{id}(id=${item.id})}">
+<div><strong th:text="${item.product.model}"></strong><small class="mono" th:text="|#${#strings.toUpperCase(#strings.substring(item.id,0,8))}|"></small></div>
+<span class="badge" th:classappend="|status-${item.status}|" th:text="${item.status.label}"></span>
+<span th:text="${item.issueType}"></span>
+<progress aria-label="Этап обслуживания" max="6" th:value="${item.status.name()=='READY'?6:(item.status.name()=='TESTING'?5:(item.status.name()=='REPAIR'?4:(item.status.name()=='DIAGNOSTICS'?3:(item.status.name()=='CHECKING'?2:1))))}"></progress></a>
+<p class="empty" th:if="${counts.get('active')==0}">Активных заявок пока нет. Создайте заявку, если технике нужен ремонт.</p>
+</section>
+<section class="card"><div class="card-header"><h2>Изменения статусов</h2><a href="/notifications">Все</a></div><div th:replace="~{updates :: changes}"></div></section></div>
+<div class="admin-links" th:if="${r=='ADMIN'}"><a href="/admin/users" th:text="|Учётные записи · ${counts.get('users')}|"></a><a href="/repairs?view=history" th:text="|Ремонты завершены · ${counts.get('done')}|"></a><a href="/admin/catalogs">Справочники</a><a href="/admin/settings">Настройки</a><a href="/reports">Аналитика</a></div>
+<div class="grid grid-2" th:unless="${client or eng or dealer}">
+<section class="card distribution"><h2>По статусам</h2>
+<div class="ring-layout"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" stroke="var(--line)"/>
+<circle th:each="s : ${segments}" cx="60" cy="60" r="50" pathLength="100" th:class="|status-${s.status}|" th:attr="stroke-dasharray=|${s.size == 100 ? 100 : s.size * 0.965} 100|,stroke-dashoffset=${-s.start}"/></svg>
+<div><strong th:text="${claimCount}"></strong><small>Всего</small></div></div>
+<div class="legend"><a th:each="s : ${segments}" th:href="@{/claims(status=${s.status})}"><i th:class="|status-${s.status}|"></i><span th:text="${s.status.label}"></span><b th:text="${s.count}"></b></a>
+<p class="muted" th:if="${segments.isEmpty()}">Здесь появится распределение заявок по статусам.</p></div></div></section>
+<div th:if="${r=='ADMIN'}"><section class="card"><div class="card-header"><h2>Последние действия</h2><a href="/audit">Журнал</a></div><p class="muted" th:if="${audit.isEmpty()}">Действий пока нет.</p><div class="activity-row" th:each="e : ${audit}"><small th:text="${#temporals.format(e.createdAt,'HH:mm')}"></small><span th:text="${e.details}"></span><small th:text="${e.actor}"></small></div></section></div>
+</div>
+<section class="card" th:if="${client or dealer}"><div class="card-header"><h2>Мои товары</h2><a href="/products">Все товары</a></div>
+<a class="activity-row" th:each="product : ${products}" th:href="@{/products/{id}(id=${product.id})}"><svg aria-hidden="true"><use href="#icon-package"/></svg><span th:text="${product.model}"></span><span class="muted" th:text="${product.serialNumber}"></span></a><p class="muted" th:if="${products.isEmpty()}">Товаров пока нет.</p></section>
+<section class="card registry" th:unless="${dealer}">
+<div class="card-header"><h2>Последние обращения</h2><a href="/claims" class="inline small">Все заявки <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg></a></div>
+<div th:replace="~{claims/table :: rows}"></div></section>
+</th:block>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

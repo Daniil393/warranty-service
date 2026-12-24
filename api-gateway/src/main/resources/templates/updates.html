@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Уведомления')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+<div class="page-heading"><h1>Уведомления</h1></div><section class="card"><h2>Статусы заявок</h2><div th:fragment="changes"><a class="activity-row" th:each="c : ${updates}" th:href="@{/claims/{id}(id=${c.id})}"><svg aria-hidden="true"><use href="#icon-bell"/></svg><span><span th:text="|${c.product.model} · #${#strings.substring(c.id,0,8)}|"></span><small class="cell-sub" th:text="${#temporals.format(c.statusChangedAt,'dd.MM.yyyy, HH:mm')}"></small></span><span class="badge" th:classappend="|status-${c.status}|" th:text="${c.status.label}"></span></a><p class="muted" th:if="${updates.isEmpty()}">Изменения появятся здесь после создания заявки.</p></div></section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

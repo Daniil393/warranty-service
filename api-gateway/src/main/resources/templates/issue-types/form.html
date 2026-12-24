@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Тип неисправности')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main" style="max-width:850px"><div class="page-heading"><div><div class="eyebrow">Справочник</div><h1 th:text="${issueType.id == null ? 'Новый тип неисправности' : 'Редактирование типа'}"></h1></div></div>
+<section class="card"><form th:action="${issueType.id == null} ? @{/issue-types} : @{/issue-types/{id}(id=${issueType.id})}" method="post" th:object="${issueType}"><div class="form-grid"><div class="field field-full"><label for="name">Название</label><input id="name" th:field="*{name}" maxlength="100" required><span class="field-error" th:errors="*{name}"></span></div><div class="field field-full"><label for="description">Описание</label><textarea id="description" th:field="*{description}" maxlength="1000"></textarea></div><div class="field-full"><label class="checkbox-label"><input type="checkbox" th:field="*{active}"> Активен и доступен для новых заявок</label></div></div><div class="form-actions"><button class="btn btn-primary" type="submit">Сохранить</button><a class="btn btn-secondary" th:href="@{/issue-types}">Отмена</a></div></form></section>
+</main></body>
+</html>

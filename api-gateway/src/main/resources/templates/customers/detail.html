@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${customer.fullName})}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main">
+    <div class="page-heading"><div><div class="eyebrow">Карточка клиента</div><h1 th:text="${customer.fullName}"></h1><p class="mono" th:text="${customer.id}"></p></div><div th:if="${currentAccount.role.name()!='MANAGER'}" class="heading-actions"><a class="btn btn-secondary" th:href="@{/customers/{id}/edit(id=${customer.id})}">Изменить</a><a th:if="${currentAccount.role.name()=='DEALER'}" class="btn btn-primary" th:href="@{/products/new}">Добавить товар</a></div></div>
+    <div class="grid grid-sidebar">
+        <div>
+            <section class="card"><div class="card-header"><h2>Товары клиента</h2><span class="badge badge-neutral" th:text="${products.size()}"></span></div>
+                <div class="table-wrap" th:if="${!products.isEmpty()}"><table><thead><tr><th>Модель</th><th>Серийный номер</th><th>Гарантия до</th></tr></thead><tbody><tr th:each="product : ${products}"><td><a class="cell-main" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.model}"></a></td><td class="mono" th:text="${product.serialNumber}"></td><td th:text="${#temporals.format(product.warrantyEndDate, 'dd.MM.yyyy')}"></td></tr></tbody></table></div><div class="empty" th:if="${products.isEmpty()}">У клиента пока нет товаров</div>
+            </section>
+            <section th:unless="${currentAccount.role.name()=='DEALER'}" class="card"><h2>Заявки клиента</h2><div class="table-wrap" th:if="${!claims.isEmpty()}"><table><thead><tr><th>Номер</th><th>Неисправность</th><th>Статус</th><th>Создана</th></tr></thead><tbody><tr th:each="claim : ${claims}"><td><a class="mono" th:href="@{/claims/{id}(id=${claim.id})}" th:text="${#strings.substring(claim.id,0,8)}"></a></td><td th:text="${claim.issueType}"></td><td><span class="badge" th:classappend="'status-' + ${claim.status}" th:text="${claim.status.label}"></span></td><td th:text="${#temporals.format(claim.createdAt, 'dd.MM.yyyy HH:mm')}"></td></tr></tbody></table></div><div class="empty" th:if="${claims.isEmpty()}">Заявок пока нет</div></section>
+        </div>
+        <aside class="stack">
+            <section class="card"><h2>Контакты</h2><dl class="definition-list"><dt>Телефон</dt><dd th:text="${customer.phone}"></dd><dt>Email</dt><dd th:text="${customer.email != null ? customer.email : 'Не указан'}"></dd><dt>Дата регистрации</dt><dd th:text="${#temporals.format(customer.createdAt, 'dd.MM.yyyy HH:mm')}"></dd></dl></section>
+            <section th:if="${currentAccount.role.name()!='MANAGER'}" class="card"><h3>Удаление</h3><p class="small muted">Доступно, если у клиента нет товаров и связанной учётной записи.</p><form th:action="@{/customers/{id}/delete(id=${customer.id})}" method="post"><button class="btn btn-danger" type="submit" data-confirm="Удалить карточку клиента?">Удалить клиента</button></form></section>
+        </aside>
+    </div>
+</main></body>
+</html>

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Типы неисправностей')}"></head>
+<body><header th:replace="~{fragments :: nav}"></header>
+<main class="container main"><div class="page-heading"><div><div class="eyebrow">Справочник</div><h1>Типы неисправностей</h1><p>Единый список для подачи заявок и отчётов.</p></div><div class="heading-actions"><a class="btn btn-secondary" th:href="@{/rules}">Правила гарантии</a><a class="btn btn-primary" th:href="@{/issue-types/new}">Добавить тип</a></div></div>
+<section class="card"><div class="table-wrap" th:if="${!issueTypes.isEmpty()}"><table><thead><tr><th>Название</th><th>Описание</th><th>Активен</th><th></th></tr></thead><tbody><tr th:each="issue : ${issueTypes}"><td class="cell-main" th:text="${issue.name}"></td><td th:text="${issue.description}"></td><td><span class="badge" th:classappend="${issue.active ? 'status-READY' : 'status-CLOSED'}" th:text="${issue.active ? 'Да' : 'Нет'}"></span></td><td class="nowrap"><a class="btn btn-secondary btn-small" th:href="@{/issue-types/{id}/edit(id=${issue.id})}">Изменить</a> <form class="actions-form" th:action="@{/issue-types/{id}/delete(id=${issue.id})}" method="post"><button class="btn btn-danger btn-small" type="submit" data-confirm="Удалить тип неисправности?">Удалить</button></form></td></tr></tbody></table></div><div class="empty" th:if="${issueTypes.isEmpty()}">Типы не добавлены</div></section>
+</main></body>
+</html>

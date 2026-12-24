@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Вход в систему')}"></head>
+<body class="login">
+<svg th:replace="~{sprite :: icons}"></svg>
+<header class="container public-head"><span th:replace="~{fragments :: brand}"></span>
+<div class="tools"><button th:replace="~{fragments :: theme}"></button>
+<a class="track-link" href="/track" aria-label="Отследить заявку без входа"><svg aria-hidden="true"><use href="#icon-scan-line"/></svg>Отследить заявку</a></div></header>
+<main class="access">
+<div class="poster"><h1>Гарантийный<br><em>сервис</em><span>.</span></h1>
+<span class="volt work" role="img" aria-label="Кот Вольт ремонтирует магнитолу"></span></div>
+<section class="auth-panel"><h2>Вход в кабинет</h2>
+<div class="alert alert-danger" role="alert" th:if="${param.error}">Неверный логин или пароль.</div>
+            <div class="alert alert-success" role="status" th:if="${param.logout}">Вы вышли из системы.</div>
+            <div class="alert alert-success" role="status" th:if="${param.registered}">Регистрация завершена. Теперь можно войти.</div>
+            <form th:action="@{/login}" method="post" class="login-form">
+<div class="field"><label for="username">Электронная почта или логин</label><div class="input-wrap"><svg aria-hidden="true"><use href="#icon-mail"/></svg><input id="username" name="username" placeholder="name@example.ru" autocomplete="username" required></div></div>
+<div class="field"><label for="password">Пароль</label><div class="input-wrap"><svg aria-hidden="true"><use href="#icon-lock-keyhole"/></svg><input id="password" type="password" name="password" placeholder="Введите пароль" autocomplete="current-password" required></div></div>
+<div class="inline between"><label class="checkbox-label"><input type="checkbox" name="remember-me">Запомнить меня</label><button class="text-btn" type="button" data-open="recovery">Забыли пароль?</button></div><button class="btn btn-primary" type="submit">Войти <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg></button></form>
+<p class="signup">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p><details class="demo-box">
+                <summary><span class="barcode" aria-hidden="true"></span><svg aria-hidden="true"><use href="#icon-users"/></svg>Демо-доступ<svg aria-hidden="true"><use href="#icon-chevron-down"/></svg></summary>
+                <p>Выберите роль, чтобы заполнить форму. Пароль для всех <strong>warranty25</strong></p>
+                <div class="demo-list">
+                    <button type="button" data-login="client">Клиент</button>
+                    <button type="button" data-login="dealer">Дилер</button>
+                    <button type="button" data-login="operator">Оператор</button>
+                    <button type="button" data-login="engineer">Инженер</button>
+                    <button type="button" data-login="manager">Руководитель</button>
+                    <button type="button" data-login="admin">Администратор</button>
+                </div>
+            </details></section></main>
+<dialog id="recovery"><h2>Восстановление доступа</h2><p>Обратитесь к администратору сервиса. Назовите логин или почту, указанную при регистрации. После проверки данных администратор сможет задать новый пароль.</p><form method="dialog"><button class="btn btn-secondary">Закрыть</button></form></dialog></body></html>
