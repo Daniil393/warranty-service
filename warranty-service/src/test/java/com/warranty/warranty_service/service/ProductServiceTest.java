@@ -36,6 +36,16 @@ class ProductServiceTest {
     private ProductService productService;
     private ProductEntity product;
 
+    @Test
+    void searchesByDealerAndReturnsRegistrationAuthor() {
+        product.setRegisteredBy("dealer-a");
+        when(productRepository.findAllByOrderByCreatedAtDesc()).thenReturn(java.util.List.of(product));
+
+        assertThat(productService.list("DEALER-A")).extracting(Product::getRegisteredBy)
+                .containsExactly("dealer-a");
+        assertThat(productService.list("dealer-b")).isEmpty();
+    }
+
     @BeforeEach
     void setUp() {
         productRepository = mock(ProductRepository.class);

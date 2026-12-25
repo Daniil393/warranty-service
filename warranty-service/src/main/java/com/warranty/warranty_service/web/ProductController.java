@@ -37,8 +37,13 @@ public class ProductController {
     }
 
     @PostMapping("/products")
-    public Product create(@Valid @RequestBody Product product, @RequestParam UUID customerId,
+    public Product create(@org.springframework.web.bind.annotation.RequestHeader("X-User") String dealer,
+                          @org.springframework.web.bind.annotation.RequestHeader("X-User-Role") String role,
+                          @Valid @RequestBody Product product, @RequestParam UUID customerId,
                           @RequestParam(required = false) UUID ruleId, @RequestParam(defaultValue = "false") boolean hasReceipt) {
+        if (!"DEALER".equals(role) || dealer.isBlank())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        product.setRegisteredBy(dealer);
         return productService.create(product, customerId, ruleId, hasReceipt);
     }
 

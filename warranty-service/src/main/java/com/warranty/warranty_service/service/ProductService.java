@@ -43,10 +43,16 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<Product> list(String query) {
         String needle = query == null || query.isBlank() ? null : query.trim().toLowerCase(Locale.ROOT);
+        var owners = new java.util.HashMap<UUID, com.warranty.contracts.domain.Customer>();
         return productRepository.findAllByOrderByCreatedAtDesc().stream()
-                .map(this::enrich)
+                .map(entity -> {
+                    Product dto = WarrantyMapper.toDto(entity);
+                    dto.setCustomer(owners.computeIfAbsent(entity.getCustomerId(), customerClient::get));
+                    return dto;
+                })
                 .filter(product -> needle == null || contains(product.getModel(), needle)
                         || contains(product.getSerialNumber(), needle)
+                        || contains(product.getRegisteredBy(), needle)
                         || product.getCustomer() != null && contains(product.getCustomer().getFullName(), needle))
                 .toList();
     }
@@ -72,6 +78,7 @@ public class ProductService {
         customerClient.get(customerId);
         ProductEntity entity = new ProductEntity();
         entity.setCustomerId(customerId);
+        entity.setRegisteredBy(data.getRegisteredBy());
         copy(data, entity);
         applyRule(entity, ruleId);
         entity.setVerified(hasReceipt);

@@ -50,6 +50,7 @@ services:
       args:
         MODULE: warranty-service
     environment:
+      DEMO_PRODUCTS: "${DEMO_PRODUCTS:-true}"
       WARRANTY_DB_URL: jdbc:postgresql://postgres:5432/warranty_db
       CUSTOMER_SERVICE_URL: http://customer-service:8081
       CLAIMS_SERVICE_URL: http://claims-service:8083

@@ -21,6 +21,12 @@ public class ProductEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    @Column(updatable = false)
+    private String registeredBy;
+
+    public String getRegisteredBy() { return registeredBy; }
+    public void setRegisteredBy(String value) { registeredBy = value; }
+
     @Column(nullable = false)
     private UUID customerId;
     @ManyToOne(fetch = FetchType.LAZY)

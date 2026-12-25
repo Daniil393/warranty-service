@@ -20,6 +20,7 @@ public final class WarrantyMapper {
         Product dto = new Product();
         dto.setId(entity.getId());
         dto.setCustomerId(entity.getCustomerId());
+        dto.setRegisteredBy(entity.getRegisteredBy());
         dto.setWarrantyRule(toDto(entity.getWarrantyRule()));
         dto.setModel(entity.getModel());
         dto.setSerialNumber(entity.getSerialNumber());

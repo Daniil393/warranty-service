@@ -12,6 +12,11 @@ import java.util.UUID;
 
 public class Product {
     private UUID id;
+    private String registeredBy;
+
+    public String getRegisteredBy() { return registeredBy; }
+    public void setRegisteredBy(String value) { registeredBy = value; }
+
     private UUID customerId;
     private Customer customer;
     private UUID warrantyRuleId;
